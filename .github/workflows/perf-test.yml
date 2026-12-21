@@ -32,6 +32,8 @@ on:
 
 jobs:
   run-k6:
+    # Skip scheduled runs until K6_BASE_URL is configured (avoids hitting placeholder *.example.com)
+    if: github.event_name != 'schedule' || vars.K6_BASE_URL != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -48,6 +50,9 @@ jobs:
 
       - name: Build k6 bundles
         run: npm run build
+
+      - name: Prepare reports directory
+        run: mkdir -p reports
 
       - name: Run k6 scenario
         uses: grafana/k6-action@v0.3.1
